@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_activity_replenishment_approval" model="mail.activity.type">
+        <field name="name">Approve Replenishment</field>
+        <field name="summary">Approve replenishment request</field>
+        <field name="res_model">stock.replenishment.request</field>
+        <field name="icon">fa-check</field>
+        <field name="delay_count">1</field>
+    </record>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- UI hints only; the real enforcement is in models/stock_picking.py -->
+    <record id="view_picking_form_replenishment_lock" model="ir.ui.view">
+        <field name="name">stock.picking.form.replenishment.lock</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible" add="replenishment_locked" separator=" or "/>
+            </xpath>
+            <xpath expr="//div[hasclass('alert-info')][field[@name='picking_warning_text']]" position="after">
+                <field name="replenishment_locked" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not replenishment_locked">
+                    Created from replenishment request
+                    <field name="replenishment_request_id" class="fw-bold" readonly="1"/>.
+                    Products, demand and locations are locked, it must be delivered in full,
+                    and it can only be cancelled from the request.
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_replenishment_request" type="object"
+                        class="oe_stat_button" icon="fa-shopping-basket"
+                        invisible="not replenishment_request_id" string="Request"/>
+            </xpath>
+            <xpath expr="//field[@name='location_id'][@invisible=&quot;picking_type_code == 'incoming'&quot;]" position="attributes">
+                <attribute name="readonly" add="replenishment_locked" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='location_dest_id'][@invisible=&quot;picking_type_code == 'outgoing'&quot;]" position="attributes">
+                <attribute name="readonly" add="replenishment_locked" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="readonly" add="parent.replenishment_locked" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="readonly" add="parent.replenishment_locked" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='move_type']" position="attributes">
+                <attribute name="readonly" add="replenishment_locked" separator=" or "/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

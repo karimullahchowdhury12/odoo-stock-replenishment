@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_replenishment_request_user,replenishment.request.user,model_stock_replenishment_request,stock.group_stock_user,1,1,1,0
+access_replenishment_request_manager,replenishment.request.manager,model_stock_replenishment_request,stock.group_stock_manager,1,1,1,1
+access_replenishment_request_line_user,replenishment.request.line.user,model_stock_replenishment_request_line,stock.group_stock_user,1,1,1,1
+access_replenishment_request_line_manager,replenishment.request.line.manager,model_stock_replenishment_request_line,stock.group_stock_manager,1,1,1,1

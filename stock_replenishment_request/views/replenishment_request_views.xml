@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_replenishment_request_list" model="ir.ui.view">
+        <field name="name">stock.replenishment.request.list</field>
+        <field name="model">stock.replenishment.request</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="location_id"/>
+                <field name="location_dest_id"/>
+                <field name="requested_by_id" optional="show"/>
+                <field name="approver_id" optional="show" widget="many2one_avatar_user"/>
+                <field name="picking_id" optional="show"/>
+                <field name="picking_state" string="Transfer Status" optional="show" widget="badge"
+                       decoration-success="picking_state == 'done'"
+                       decoration-warning="picking_state in ('confirmed', 'waiting')"
+                       decoration-info="picking_state == 'assigned'"
+                       decoration-muted="picking_state == 'cancel'"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_replenishment_request_form" model="ir.ui.view">
+        <field name="name">stock.replenishment.request.form</field>
+        <field name="model">stock.replenishment.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="stock.group_stock_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state == 'cancel' or picking_state == 'done'"
+                            groups="stock.group_stock_manager"
+                            confirm="Cancel this request? Its internal transfer (if any) will be cancelled too."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="not picking_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Transfer</span>
+                                <span class="o_stat_value"><field name="picking_state"/></span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="location_dest_id" readonly="state != 'draft'"/>
+                            <field name="approver_id" readonly="state != 'draft'"
+                                   widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="requested_by_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_date" invisible="not approved_date"/>
+                            <field name="cancelled_by_id" invisible="state != 'cancel'"/>
+                            <field name="cancelled_date" invisible="state != 'cancel'"/>
+                            <field name="picking_id" invisible="not picking_id"/>
+                            <field name="picking_state" widget="badge" invisible="not picking_id"
+                                   decoration-success="picking_state == 'done'"
+                                   decoration-warning="picking_state in ('confirmed', 'waiting')"
+                                   decoration-info="picking_state == 'assigned'"
+                                   decoration-muted="picking_state == 'cancel'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="product_id"/>
+                                    <field name="qty_on_hand_source"
+                                           decoration-danger="qty_on_hand_source &lt; product_qty"
+                                           decoration-muted="qty_on_hand_source &gt;= product_qty"/>
+                                    <field name="product_qty"
+                                           decoration-danger="qty_on_hand_source &lt; product_qty"/>
+                                    <field name="product_uom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_replenishment_request_search" model="ir.ui.view">
+        <field name="name">stock.replenishment.request.search</field>
+        <field name="model">stock.replenishment.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="location_dest_id"/>
+                <field name="line_ids" string="Product" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="filter_to_approve_me" string="To Approve by Me"
+                        domain="[('state', '=', 'draft'), ('approver_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_replenishment_request" model="ir.actions.act_window">
+        <field name="name">Replenishment Requests</field>
+        <field name="res_model">stock.replenishment.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a stock replenishment request</p>
+            <p>Store staff request stock; a manager approves it and an internal transfer is created.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_replenishment_request"
+              name="Replenishment Requests"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_replenishment_request"
+              sequence="2"/>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Global multi-company rules: users only see / create / edit records
+         of the companies they are allowed to access. -->
+    <record id="rule_replenishment_request_company" model="ir.rule">
+        <field name="name">Replenishment request: multi-company</field>
+        <field name="model_id" ref="model_stock_replenishment_request"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_replenishment_request_line_company" model="ir.rule">
+        <field name="name">Replenishment request line: multi-company</field>
+        <field name="model_id" ref="model_stock_replenishment_request_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
