@@ -104,7 +104,10 @@ class StockReplenishmentRequest(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get("state", "draft") != "draft" or any(
-                vals.get(f) for f in ("picking_id", "approved_by_id", "approved_date")
+                vals.get(f) for f in (
+                    "picking_id", "approved_by_id", "approved_date",
+                    "cancelled_by_id", "cancelled_date",
+                )
             ):
                 raise AccessError(self.env._(
                     "A replenishment request must be created as a draft and "
@@ -115,6 +118,9 @@ class StockReplenishmentRequest(models.Model):
                     or self.env.company
                 vals["name"] = self.env["ir.sequence"].with_company(company) \
                     .next_by_code("stock.replenishment.request") or "New"
+            # Explicit values win over context (default_*) and stored defaults,
+            # which would otherwise bypass the check above.
+            vals.update(dict.fromkeys(WORKFLOW_FIELDS, False), state="draft")
         requests = super().create(vals_list)
         requests._schedule_approval_activity()
         return requests

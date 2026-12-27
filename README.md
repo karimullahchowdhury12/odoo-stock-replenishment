@@ -67,9 +67,11 @@ Only what was approved is frozen. On a transfer with `replenishment_locked = Tru
  
 - `action_approve()` and `action_cancel()` check the manager group and record rules
   (`check_access('write')`).
-- `state`, `picking_id` and the approved/cancelled by/date fields cannot be written through
-  `write()` or `create()` (for example by a crafted RPC call). Only the Approve and Cancel
-  methods can set them, using a private in-process token that cannot be sent from a client.
+- Values for `state` (other than draft), `picking_id` and the approved/cancelled by/date fields
+  are rejected when passed to `write()` or `create()` (for example by a crafted RPC call).
+  `create()` also ignores defaults for these fields, both `default_*` context keys and stored
+  `ir.default` values, so a new request always starts as a plain draft. Only the Approve and
+  Cancel methods can set them, using a private in-process token that cannot be sent from a client.
 - Approved and cancelled requests are locked. Header fields, approver, and product lines
   (create/write/unlink on the line model) are all blocked. A request linked to a transfer
   cannot be deleted.
@@ -149,7 +151,7 @@ Only what was approved is frozen. On a transfer with `replenishment_locked = Tru
 - Only rows are locked during approve/cancel. Advanced concurrency handling is out of scope.
 - The internal operation type comes from the source location's warehouse, with a fallback to
   any internal type of the company.
-- Automated tests cover the request workflow, the security rules and the summary report. The
+- 23 automated tests cover the request workflow, the security rules and the summary report. The
   PDF output and the browser screens are not tested automatically. See
   `stock_replenishment_request/README.md` for the report and the test command.
  

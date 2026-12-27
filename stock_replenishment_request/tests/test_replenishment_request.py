@@ -112,6 +112,54 @@ class TestReplenishmentRequest(TransactionCase):
     # ------------------------------------------------------------------
     # Approval checks and locks
     # ------------------------------------------------------------------
+    def test_create_already_cancelled_is_refused(self):
+        for vals in (
+            {"cancelled_by_id": self.staff.id},
+            {"cancelled_date": "2025-03-10 08:00:00"},
+        ):
+            with self.subTest(vals=vals), self.assertRaises(AccessError):
+                self.env["stock.replenishment.request"].with_user(self.staff).create({
+                    "location_id": self.src.id,
+                    "location_dest_id": self.dest.id,
+                    **vals,
+                })
+
+    def test_context_default_state_is_ignored(self):
+        Request = self.env["stock.replenishment.request"].with_user(self.staff)
+        request = Request.with_context(
+            default_state="approved", default_location_id=self.src.id
+        ).create({"location_dest_id": self.dest.id})
+        self.assertEqual(request.state, "draft")
+        # Ordinary defaults must keep working.
+        self.assertEqual(request.location_id, self.src)
+
+    def test_context_default_workflow_fields_are_ignored(self):
+        approved = self._new_request()
+        approved.with_user(self.manager).action_approve()
+        Request = self.env["stock.replenishment.request"].with_user(self.staff)
+        for field, value in (
+            ("picking_id", approved.picking_id.id),
+            ("approved_by_id", self.manager.id),
+            ("approved_date", "2025-03-10 08:00:00"),
+            ("cancelled_by_id", self.manager.id),
+            ("cancelled_date", "2025-03-10 08:00:00"),
+        ):
+            with self.subTest(field=field):
+                request = Request.with_context(**{f"default_{field}": value}).create({
+                    "location_id": self.src.id,
+                    "location_dest_id": self.dest.id,
+                })
+                self.assertFalse(request[field])
+                self.assertEqual(request.state, "draft")
+
+    def test_stored_default_state_is_ignored(self):
+        self.env["ir.default"].set("stock.replenishment.request", "state", "approved")
+        request = self.env["stock.replenishment.request"].with_user(self.staff).create({
+            "location_id": self.src.id,
+            "location_dest_id": self.dest.id,
+        })
+        self.assertEqual(request.state, "draft")
+
     def test_approve_twice_raises(self):
         request = self._new_request()
         request.with_user(self.manager).action_approve()

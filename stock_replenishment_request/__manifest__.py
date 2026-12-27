@@ -1,6 +1,6 @@
 {
     "name": "Retail Stock Replenishment Request",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "summary": "Store staff request stock, managers approve, Odoo creates an internal transfer",
     "description": """
 Store staff create stock replenishment requests; an inventory manager approves
