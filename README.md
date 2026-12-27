@@ -15,6 +15,7 @@ approves it, and Odoo creates a linked internal transfer using standard Inventor
 | Approval | **Approve** creates one internal `stock.picking` with matching moves, confirms it (it is **not** validated), links it to the request and sets the status to **Approved**. |
 | Cancel | **Cancel** (managers only) sets the request to **Cancelled** and also cancels its linked transfer. It is blocked if the transfer is already done. |
 | Locked transfer | The generated transfer is flagged `replenishment_locked`. Its products, demand and locations cannot be changed, it must be delivered in full (no partial delivery, no backorder), and it can only be cancelled through the request. |
+| Report | **Inventory → Reporting → Replenishment Summary** prints a PDF for a period (Today, This Month, This Year or Custom dates) and a company. It counts approved, pending approval, pending transfer, done and cancelled requests, and can list the products of pending requests. Details: [module README](stock_replenishment_request/README.md). |
 | Access | Staff (Inventory: **User**) create and edit drafts. Only Inventory: **Administrator** can approve or cancel. Multi-company record rules limit access to the user's allowed companies. |
  
 Status flow: `Draft → Approved`, with `Draft / Approved → Cancelled`. The brief asks for
@@ -137,6 +138,27 @@ Only what was approved is frozen. On a transfer with `replenishment_locked = Tru
    - Approve a request, validate its transfer, then try Cancel → the button is hidden, and the
      backend also refuses.
  
+## Automated tests
+ 
+23 tests in `stock_replenishment_request/tests/`:
+ 
+| File | Tests | Covers |
+|---|---|---|
+| `test_replenishment_request.py` | 17 | Approve, cancel and full delivery; approval checks; locked requests and transfers; staff cannot approve or set the status, including through crafted values or defaults; multi-company access |
+| `test_replenishment_report.py` | 6 | Counts for a period, preset periods, pending products, report HTML, multi-company access |
+ 
+Run them from the Odoo root on a **test database** that already has the module installed
+(`-u` upgrades the module there):
+ 
+```bash
+./odoo-bin -c odoo.conf -d <test_db> -u stock_replenishment_request \
+    --test-enable --test-tags /stock_replenishment_request \
+    --stop-after-init --http-port=8099
+```
+ 
+Expected result: `0 failed, 0 error(s) of 23 tests`. The PDF output and the browser screens are
+not tested automatically.
+ 
 ## Known limitations
  
 - There is no "reset to draft". A mistake is fixed by Cancel + Duplicate, which keeps the
@@ -151,7 +173,4 @@ Only what was approved is frozen. On a transfer with `replenishment_locked = Tru
 - Only rows are locked during approve/cancel. Advanced concurrency handling is out of scope.
 - The internal operation type comes from the source location's warehouse, with a fallback to
   any internal type of the company.
-- 23 automated tests cover the request workflow, the security rules and the summary report. The
-  PDF output and the browser screens are not tested automatically. See
-  `stock_replenishment_request/README.md` for the report and the test command.
  
