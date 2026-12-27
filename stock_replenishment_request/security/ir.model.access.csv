@@ -3,3 +3,4 @@ access_replenishment_request_user,replenishment.request.user,model_stock_repleni
 access_replenishment_request_manager,replenishment.request.manager,model_stock_replenishment_request,stock.group_stock_manager,1,1,1,1
 access_replenishment_request_line_user,replenishment.request.line.user,model_stock_replenishment_request_line,stock.group_stock_user,1,1,1,1
 access_replenishment_request_line_manager,replenishment.request.line.manager,model_stock_replenishment_request_line,stock.group_stock_manager,1,1,1,1
+access_replenishment_report_wizard_user,replenishment.report.wizard.user,model_stock_replenishment_report_wizard,stock.group_stock_user,1,1,1,1

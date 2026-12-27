@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_replenishment_summary" model="ir.actions.report">
+        <field name="name">Replenishment Summary</field>
+        <field name="model">stock.replenishment.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_replenishment_request.report_replenishment_summary</field>
+        <field name="report_file">stock_replenishment_request.report_replenishment_summary</field>
+        <field name="print_report_name">'Replenishment Summary'</field>
+    </record>
+
+    <template id="report_replenishment_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="data" t-value="o._get_report_data()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Replenishment Summary</h2>
+                        <p>
+                            <strong>Company:</strong> <span t-out="data['company'].name"/><br/>
+                            <strong>Period:</strong>
+                            <span t-out="data['date_from']" t-options="{'widget': 'date'}"/>
+                            -
+                            <span t-out="data['date_to']" t-options="{'widget': 'date'}"/>
+                        </p>
+
+                        <table class="table table-sm o_main_table mt-3">
+                            <thead>
+                                <tr>
+                                    <th>Approved</th>
+                                    <th>Pending approval</th>
+                                    <th>Pending transfer</th>
+                                    <th>Done</th>
+                                    <th>Cancelled</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td t-out="data['counts']['approved']"/>
+                                    <td t-out="data['counts']['pending_approval']"/>
+                                    <td t-out="data['counts']['pending_transfer']"/>
+                                    <td t-out="data['counts']['done']"/>
+                                    <td t-out="data['counts']['cancelled']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="data['include_products']">
+                            <h4 class="mt-4">Pending products</h4>
+                            <table class="table table-sm o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>Request</th>
+                                        <th>Status</th>
+                                        <th>Product</th>
+                                        <th class="text-end">Quantity</th>
+                                        <th>Unit</th>
+                                        <th>Source -> Destination</th>
+                                        <th>Transfer</th>
+                                        <th>Transfer Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['lines']" t-as="line">
+                                        <td t-out="line['request']"/>
+                                        <td t-out="line['status']"/>
+                                        <td t-out="line['product']"/>
+                                        <td class="text-end" t-out="line['quantity']"
+                                            t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/>
+                                        <td t-out="line['uom']"/>
+                                        <td t-out="line['locations']"/>
+                                        <td t-out="line['transfer']"/>
+                                        <td t-out="line['transfer_status']"/>
+                                    </tr>
+                                    <tr t-if="not data['lines']">
+                                        <td colspan="8" class="text-center text-muted">No pending requests</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

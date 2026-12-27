@@ -1,6 +1,6 @@
 {
     "name": "Retail Stock Replenishment Request",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "summary": "Store staff request stock, managers approve, Odoo creates an internal transfer",
     "description": """
 Store staff create stock replenishment requests; an inventory manager approves
@@ -20,6 +20,8 @@ See README.md for setup, sample data and verification steps.
         "data/mail_activity_type_data.xml",
         "views/replenishment_request_views.xml",
         "views/stock_picking_views.xml",
+        "wizard/replenishment_report_wizard_views.xml",
+        "report/replenishment_summary_report.xml",
     ],
     "installable": True,
     "application": False,

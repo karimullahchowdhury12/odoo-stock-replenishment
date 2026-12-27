@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_replenishment_report_wizard_form" model="ir.ui.view">
+        <field name="name">stock.replenishment.report.wizard.form</field>
+        <field name="model">stock.replenishment.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Replenishment Summary">
+                <group>
+                    <group>
+                        <field name="period"/>
+                        <field name="date_from" readonly="period != 'custom'"/>
+                        <field name="date_to" readonly="period != 'custom'"/>
+                    </group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"
+                               options="{'no_create': True}"/>
+                        <field name="include_products"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_pdf" type="object" string="Print PDF"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_replenishment_report_wizard" model="ir.actions.act_window">
+        <field name="name">Replenishment Summary</field>
+        <field name="res_model">stock.replenishment.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_replenishment_report"
+              name="Replenishment Summary"
+              parent="stock.menu_warehouse_report"
+              action="action_replenishment_report_wizard"
+              groups="stock.group_stock_user"
+              sequence="50"/>
+</odoo>

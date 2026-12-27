@@ -149,6 +149,7 @@ Only what was approved is frozen. On a transfer with `replenishment_locked = Tru
 - Only rows are locked during approve/cancel. Advanced concurrency handling is out of scope.
 - The internal operation type comes from the source location's warehouse, with a fallback to
   any internal type of the company.
-- There are no automated tests in the module (not required). The workflow and security rules
-  were checked with a script on a fresh Odoo 19 database.
+- Automated tests cover the request workflow, the security rules and the summary report. The
+  PDF output and the browser screens are not tested automatically. See
+  `stock_replenishment_request/README.md` for the report and the test command.
  
